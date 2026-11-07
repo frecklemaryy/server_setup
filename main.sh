@@ -128,8 +128,8 @@ echo "sudo sysctl -p:"
 echo ""
 sysctl -p
 
-# Выбор редактора по умолчанию: выставить vim
-update-alternatives --config editor
+# Выбор редактора по умолчанию: /usr/bin/vim.basic, без интерактивного меню
+update-alternatives --set editor /usr/bin/vim.basic
 
 # Настройка SSH_AUTH_KEY пользователя NEW_USER
 new_user_ssh="/home/${NEW_USER}/.ssh"

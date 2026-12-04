@@ -95,13 +95,14 @@ chown -R ${NEW_USER}:${NEW_USER} /home/${NEW_USER}/monitoring
 # vnstat для съёма статуса с master vps: /home/USER/monitoring/vnstat.txt
 systemctl enable --now vnstat
 vnstat_file="/home/${NEW_USER}/monitoring/vnstat.txt"
-/usr/bin/vnstat > "$vnstat_file" || true
+vnstat_report="/home/${NEW_USER}/monitoring/vnstat_report.sh"
+"$vnstat_report" "$vnstat_file" || true
 chown "${NEW_USER}:${NEW_USER}" "$vnstat_file"
 (
   crontab -l 2>/dev/null | sed '/^# VNSTAT-BEGIN$/,/^# VNSTAT-END$/d' || true
   cat <<CRON
 # VNSTAT-BEGIN
-55 * * * * /usr/bin/vnstat > /home/${NEW_USER}/monitoring/vnstat.txt && chown ${NEW_USER}:${NEW_USER} /home/${NEW_USER}/monitoring/vnstat.txt
+55 * * * * ${vnstat_report} ${vnstat_file} && chown ${NEW_USER}:${NEW_USER} ${vnstat_file}
 # VNSTAT-END
 CRON
 ) | crontab -

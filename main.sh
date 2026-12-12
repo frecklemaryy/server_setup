@@ -112,6 +112,12 @@ CRON
 # Настройка ssh
 cp -a "/etc/ssh/sshd_config" "/etc/ssh/sshd_config.bak.$(date +%Y%m%d)"
 cp "data/sshd_config" "/etc/ssh/sshd_config"
+# Локаль клиента (macOS шлёт UTF-8 или en_US.UTF-8) не принимать. На сервере оставить C.UTF-8.
+printf 'LANG=C.UTF-8\n' > /etc/default/locale
+for sshd_conf in /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf; do
+  [[ -f "$sshd_conf" ]] || continue
+  sed -i 's/^[[:space:]]*AcceptEnv/#AcceptEnv/' "$sshd_conf"
+done
 systemctl restart ssh
 echo "auth required pam_listfile.so onerr=succeed item=user sense=deny file=/etc/ssh/deniedusers" >> /etc/pam.d/login
 echo "root" > "/etc/ssh/deniedusers" && chmod 600 "/etc/ssh/deniedusers"

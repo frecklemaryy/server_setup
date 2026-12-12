@@ -97,7 +97,9 @@ systemctl enable --now vnstat
 vnstat_file="/home/${NEW_USER}/monitoring/vnstat.txt"
 vnstat_report="/home/${NEW_USER}/monitoring/vnstat_report.sh"
 "$vnstat_report" "$vnstat_file" || true
-chown "${NEW_USER}:${NEW_USER}" "$vnstat_file"
+if [[ -f "$vnstat_file" ]]; then
+  chown "${NEW_USER}:${NEW_USER}" "$vnstat_file"
+fi
 (
   crontab -l 2>/dev/null | sed '/^# VNSTAT-BEGIN$/,/^# VNSTAT-END$/d' || true
   cat <<CRON
